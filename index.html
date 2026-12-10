@@ -13,7 +13,7 @@
             width: 100%;
             height: 100%;
             overflow: hidden;
-            background: #ffffff;
+            background: #E8EFF7;
         }
         iframe {
             display: block;
@@ -22,10 +22,51 @@
             height: 100dvh;
             border: none;
         }
+        #launch { position:fixed; inset:0; z-index:10; display:grid; place-items:center; background:#e8eff7d9; backdrop-filter:blur(8px); color:#10243D; font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif; transition:opacity .22s ease; }
+        #launch.done { opacity:0; pointer-events:none; }
+        #launch[hidden] { display:none; }
+        .launch-content { text-align:center; padding:20px; }
+        .launch-icon { width:64px; height:64px; border-radius:17px; display:block; margin:0 auto 15px; animation:breath 1.25s ease-in-out infinite; }
+        .launch-title { font-size:21px; font-weight:700; letter-spacing:-.5px; }
+        .launch-brand { margin-top:7px; font-size:10px; letter-spacing:2px; color:#60748B; }
+        .launch-track { width:100px; height:3px; background:#C9D8E8; border-radius:8px; margin:18px auto 0; overflow:hidden; }
+        .launch-track::before { content:''; display:block; width:40%; height:100%; border-radius:8px; background:#E60012; animation:progress 1.15s ease-in-out infinite; }
+        #launchHint { margin-top:14px; font-size:12px; color:#60748B; }
+        #launchDismiss { font:inherit; color:#10243D; border:1px solid #CAD9E8; border-radius:8px; background:white; margin:10px auto 0; padding:6px 12px; cursor:pointer; }
+        @keyframes breath { 0%,100%{transform:scale(.94);opacity:.8} 50%{transform:scale(1.05);opacity:1} }
+        @keyframes progress { from{transform:translateX(-100%)} to{transform:translateX(250%)} }
+        @media(prefers-reduced-motion:reduce) { #launch,.launch-icon,.launch-track::before { animation:none;transition:none; } }
     </style>
 </head>
 <body>
-    <iframe
+    <div id="launch" role="status" aria-label="Đang mở ứng dụng">
+        <div class="launch-content">
+            <svg class="launch-icon" viewBox="0 0 100 100" aria-hidden="true"><rect width="100" height="100" rx="23" fill="#E60012"/><path d="M27 66V77 M50 45V77 M73 24V77" stroke="white" stroke-width="9" stroke-linecap="round"/></svg>
+            <div class="launch-title">Daily Sales Report</div>
+            <div class="launch-brand">LOTTE MART · DNI</div>
+            <div class="launch-track" aria-hidden="true"></div>
+            <div id="launchHint" hidden>Đang kết nối Web App. Kiểm tra mạng nếu chưa mở được.</div>
+            <button type="button" id="launchDismiss" hidden>Ẩn hiệu ứng</button>
+        </div>
+    </div>
+    <script>
+        function finishLaunch() {
+            const launch = document.getElementById('launch');
+            if (launch.hidden || launch.classList.contains('done')) return;
+            launch.classList.add('done');
+            launch.setAttribute('aria-hidden','true');
+            setTimeout(() => { launch.hidden = true; }, 240);
+        }
+        document.getElementById('launchDismiss').onclick = finishLaunch;
+        setTimeout(() => {
+            const launch = document.getElementById('launch');
+            if (!launch.hidden && !launch.classList.contains('done')) {
+                document.getElementById('launchHint').hidden = false;
+                document.getElementById('launchDismiss').hidden = false;
+            }
+        }, 15000);
+    </script>
+    <iframe onload="finishLaunch()"
         src="https://script.google.com/macros/s/AKfycbz6r3SV7ZQUlfFIgEcn756RqqJ04WXQ8-N-enckgSfZC4QRL3EnTi-T81kXyovqecMygQ/exec"
         title="DNI Daily Sales Report"
         allow="clipboard-read; clipboard-write"
